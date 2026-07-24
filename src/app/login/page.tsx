@@ -109,7 +109,7 @@ export default function LoginPage() {
         <div className="relative z-10">
           <blockquote className="border-l-2 border-blue-400/50 pl-4">
             <p className="text-sm italic text-white/40">
-              "Tindahan has transformed how we manage our inventory — it's our single source of truth."
+              &quot;Tindahan has transformed how we manage our inventory — it&apos;s our single source of truth.&quot;
             </p>
             <footer className="mt-1.5 text-xs text-white/30">— Store Manager, Cebu City</footer>
           </blockquote>
