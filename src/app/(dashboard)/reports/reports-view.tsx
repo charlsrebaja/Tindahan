@@ -108,9 +108,9 @@ export function ReportsView() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead className="text-right">Revenue</TableHead>
-                  {isAdmin && <TableHead className="text-right text-green-700">Profit</TableHead>}
+                  <TableHead className="whitespace-nowrap">Date</TableHead>
+                  <TableHead className="text-right whitespace-nowrap">Revenue</TableHead>
+                  {isAdmin && <TableHead className="text-right text-green-700 whitespace-nowrap">Profit</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -129,11 +129,11 @@ export function ReportsView() {
                 ) : (
                   salesByDay.map((day) => (
                     <TableRow key={day.date}>
-                      <TableCell className="font-medium">{day.date}</TableCell>
-                      <TableCell className="text-right font-mono">${day.revenue.toFixed(2)}</TableCell>
+                      <TableCell className="font-medium whitespace-nowrap">{day.date}</TableCell>
+                      <TableCell className="text-right font-mono whitespace-nowrap">₱{day.revenue.toFixed(2)}</TableCell>
                       {isAdmin && (
-                        <TableCell className="text-right font-mono text-green-700">
-                          ${day.profit?.toFixed(2)}
+                        <TableCell className="text-right font-mono text-green-700 whitespace-nowrap">
+                          ₱{day.profit?.toFixed(2)}
                         </TableCell>
                       )}
                     </TableRow>
@@ -153,10 +153,10 @@ export function ReportsView() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Product</TableHead>
-                  <TableHead className="text-center">Units Sold</TableHead>
-                  <TableHead className="text-right">Revenue</TableHead>
-                  {isAdmin && <TableHead className="text-right text-green-700">Profit</TableHead>}
+                  <TableHead className="whitespace-nowrap">Product</TableHead>
+                  <TableHead className="text-center whitespace-nowrap">Units Sold</TableHead>
+                  <TableHead className="text-right whitespace-nowrap">Revenue</TableHead>
+                  {isAdmin && <TableHead className="text-right text-green-700 whitespace-nowrap">Profit</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -175,15 +175,15 @@ export function ReportsView() {
                 ) : (
                   salesByProduct.map((prod) => (
                     <TableRow key={prod.sku}>
-                      <TableCell>
+                      <TableCell className="whitespace-nowrap">
                         <div className="font-medium">{prod.name}</div>
                         <div className="text-xs text-muted-foreground">{prod.sku}</div>
                       </TableCell>
-                      <TableCell className="text-center font-medium">{prod.unitsSold}</TableCell>
-                      <TableCell className="text-right font-mono">${prod.revenue.toFixed(2)}</TableCell>
+                      <TableCell className="text-center font-medium whitespace-nowrap">{prod.unitsSold}</TableCell>
+                      <TableCell className="text-right font-mono whitespace-nowrap">₱{prod.revenue.toFixed(2)}</TableCell>
                       {isAdmin && (
-                        <TableCell className="text-right font-mono text-green-700">
-                          ${prod.profit?.toFixed(2)}
+                        <TableCell className="text-right font-mono text-green-700 whitespace-nowrap">
+                          ₱{prod.profit?.toFixed(2)}
                         </TableCell>
                       )}
                     </TableRow>

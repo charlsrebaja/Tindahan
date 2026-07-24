@@ -37,10 +37,12 @@ model Category {
 
 model Supplier {
   id       String    @id @default(cuid())
-  name     String
-  contact  String?
-  email    String?
-  products Product[]
+  name        String
+  contactName String?
+  email       String?
+  phone       String?
+  address     String?
+  products    Product[]
 }
 
 model Product {

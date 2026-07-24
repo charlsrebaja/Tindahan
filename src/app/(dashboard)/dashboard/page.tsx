@@ -1,7 +1,7 @@
 import { Metadata } from "next"
 import { redirect } from "next/navigation"
 import Link from "next/link"
-import { Package, TrendingUp, AlertTriangle, Clock, ArrowRight } from "lucide-react"
+import { Package, TrendingUp, AlertTriangle, Clock, ArrowRight, DollarSign, Coins } from "lucide-react"
 import { prisma } from "@/lib/prisma"
 import { auth } from "@/lib/auth"
 import {
@@ -12,6 +12,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -57,125 +59,155 @@ export default async function DashboardPage() {
     }
   })
 
-  // 5. Total Stock Value (Admin Only)
-  let totalStockValue = 0
+  // 5. Total Stock Values (Admin Only)
+  let totalInventoryCost = 0
+  let totalRetailValue = 0
   if (isAdmin) {
     const products = await prisma.product.findMany({
-      select: { costPrice: true, quantity: true }
+      select: { costPrice: true, sellingPrice: true, quantity: true }
     })
-    totalStockValue = products.reduce((sum, p) => sum + (Number(p.costPrice) * p.quantity), 0)
+    products.forEach(p => {
+      totalInventoryCost += (Number(p.costPrice) * p.quantity)
+      totalRetailValue += (Number(p.sellingPrice) * p.quantity)
+    })
   }
 
   return (
-    <div className="flex flex-col gap-6 p-8">
+    <div className="flex flex-col gap-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-        <p className="text-muted-foreground mt-1">Welcome back, {session.user.name}</p>
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">Dashboard</h1>
+        <p className="text-muted-foreground mt-1">Here is what&apos;s happening with your store today.</p>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div className="rounded-md border bg-card p-6 flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-medium text-muted-foreground">Total Products</h3>
-            <Package className="h-5 w-5 text-muted-foreground" />
-          </div>
-          <div className="text-3xl font-bold">{totalProducts}</div>
-        </div>
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <Card className="shadow-sm border-border/50 hover:shadow-md transition-shadow">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Total Products</CardTitle>
+            <Package className="h-4 w-4 text-primary" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-foreground">{totalProducts}</div>
+            <p className="text-xs text-muted-foreground mt-1">Active in inventory</p>
+          </CardContent>
+        </Card>
 
-        <div className="rounded-md border bg-card p-6 flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-medium text-muted-foreground">Today&apos;s Sales</h3>
-            <TrendingUp className="h-5 w-5 text-muted-foreground" />
-          </div>
-          <div className="text-3xl font-bold text-green-600">
-            ${Number(todaysSales._sum.total || 0).toFixed(2)}
-          </div>
-          <p className="text-xs text-muted-foreground mt-2">{todaysSales._count.id} transactions today</p>
-        </div>
+        <Card className="shadow-sm border-border/50 hover:shadow-md transition-shadow">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Today&apos;s Sales</CardTitle>
+            <TrendingUp className="h-4 w-4 text-emerald-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-emerald-600">
+              ₱{Number(todaysSales._sum.total || 0).toFixed(2)}
+            </div>
+            <p className="text-xs text-muted-foreground mt-1">{todaysSales._count.id} transactions today</p>
+          </CardContent>
+        </Card>
 
         {isAdmin && (
-          <div className="rounded-md border bg-card p-6 flex flex-col justify-between">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-medium text-muted-foreground">Total Inventory Value</h3>
-              <div className="h-5 w-5 flex items-center justify-center text-muted-foreground font-bold">$</div>
-            </div>
-            <div className="text-3xl font-bold">
-              ${totalStockValue.toFixed(2)}
-            </div>
-            <p className="text-xs text-muted-foreground mt-2">Based on cost price</p>
-          </div>
+          <>
+            <Card className="shadow-sm border-border/50 hover:shadow-md transition-shadow">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">Total Inventory Value</CardTitle>
+                <DollarSign className="h-4 w-4 text-blue-500" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold text-foreground">
+                  ₱{totalInventoryCost.toFixed(2)}
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">Based on cost price</p>
+              </CardContent>
+            </Card>
+
+            <Card className="shadow-sm border-border/50 hover:shadow-md transition-shadow">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">Total Stock Value</CardTitle>
+                <Coins className="h-4 w-4 text-indigo-500" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold text-foreground">
+                  ₱{totalRetailValue.toFixed(2)}
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">Based on selling price</p>
+              </CardContent>
+            </Card>
+          </>
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
+      <div className="grid gap-6 md:grid-cols-2">
         {/* Low Stock Feed */}
-        <div className="rounded-md border bg-card flex flex-col">
-          <div className="p-6 border-b flex items-center justify-between">
-            <h2 className="text-lg font-bold flex items-center">
-              <AlertTriangle className="mr-2 h-5 w-5 text-amber-500" /> Low Stock Alerts
-            </h2>
-            <Link href="/products" className="text-sm text-blue-600 hover:underline flex items-center">
-              View all <ArrowRight className="ml-1 h-4 w-4" />
+        <Card className="shadow-sm border-border/50 flex flex-col">
+          <CardHeader className="flex flex-row items-center justify-between border-b bg-muted/20 pb-4">
+            <CardTitle className="text-lg font-semibold flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-amber-500" /> Low Stock Alerts
+            </CardTitle>
+            <Link href="/products" className="text-sm text-primary font-medium hover:underline flex items-center gap-1 transition-colors">
+              View all <ArrowRight className="h-4 w-4" />
             </Link>
-          </div>
-          <div className="p-0 flex-1 overflow-auto">
+          </CardHeader>
+          <CardContent className="p-0 flex-1 overflow-auto">
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Product</TableHead>
-                  <TableHead className="text-right">Stock</TableHead>
-                  <TableHead className="text-right">Reorder At</TableHead>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="font-semibold">Product</TableHead>
+                  <TableHead className="text-right font-semibold">Stock</TableHead>
+                  <TableHead className="text-right font-semibold">Reorder Level</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {lowStockItems.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={3} className="text-center text-muted-foreground py-8">
+                    <TableCell colSpan={3} className="text-center text-muted-foreground py-10 h-32">
                       All products are sufficiently stocked.
                     </TableCell>
                   </TableRow>
                 ) : (
                   lowStockItems.map((item) => (
-                    <TableRow key={item.id}>
-                      <TableCell className="font-medium">
-                        {item.name}
-                        <span className="block text-xs text-muted-foreground">{item.sku}</span>
+                    <TableRow key={item.id} className="transition-colors hover:bg-muted/50">
+                      <TableCell>
+                        <div className="font-medium text-foreground">{item.name}</div>
+                        <div className="text-xs text-muted-foreground mt-0.5">{item.sku}</div>
                       </TableCell>
-                      <TableCell className="text-right font-bold text-red-600">{item.quantity}</TableCell>
-                      <TableCell className="text-right text-muted-foreground">{item.reorderLevel}</TableCell>
+                      <TableCell className="text-right">
+                        <Badge variant="destructive" className="font-bold tabular-nums">
+                          {item.quantity}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right text-muted-foreground tabular-nums">{item.reorderLevel}</TableCell>
                     </TableRow>
                   ))
                 )}
               </TableBody>
             </Table>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
         {/* Recent Sales Feed */}
-        <div className="rounded-md border bg-card flex flex-col">
-          <div className="p-6 border-b flex items-center justify-between">
-            <h2 className="text-lg font-bold flex items-center">
-              <Clock className="mr-2 h-5 w-5 text-blue-500" /> Recent Sales
-            </h2>
-            <Link href="/sales/history" className="text-sm text-blue-600 hover:underline flex items-center">
-              View all <ArrowRight className="ml-1 h-4 w-4" />
+        <Card className="shadow-sm border-border/50 flex flex-col">
+          <CardHeader className="flex flex-row items-center justify-between border-b bg-muted/20 pb-4">
+            <CardTitle className="text-lg font-semibold flex items-center gap-2">
+              <Clock className="h-5 w-5 text-blue-500" /> Recent Sales
+            </CardTitle>
+            <Link href="/sales/history" className="text-sm text-primary font-medium hover:underline flex items-center gap-1 transition-colors">
+              View all <ArrowRight className="h-4 w-4" />
             </Link>
-          </div>
-          <div className="p-0 flex-1 overflow-auto">
+          </CardHeader>
+          <CardContent className="p-0 flex-1 overflow-auto">
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Time</TableHead>
-                  <TableHead>Cashier</TableHead>
-                  <TableHead className="text-right">Items</TableHead>
-                  <TableHead className="text-right">Total</TableHead>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="font-semibold">Time</TableHead>
+                  <TableHead className="font-semibold">Cashier</TableHead>
+                  <TableHead className="text-right font-semibold">Items</TableHead>
+                  <TableHead className="text-right font-semibold">Total</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {recentSales.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
+                    <TableCell colSpan={4} className="text-center text-muted-foreground py-10 h-32">
                       No recent sales.
                     </TableCell>
                   </TableRow>
@@ -183,14 +215,14 @@ export default async function DashboardPage() {
                   recentSales.map((sale) => {
                     const totalItems = sale.items.reduce((sum, i) => sum + i.quantity, 0)
                     return (
-                      <TableRow key={sale.id}>
-                        <TableCell className="whitespace-nowrap text-sm">
+                      <TableRow key={sale.id} className="transition-colors hover:bg-muted/50">
+                        <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
                           {new Date(sale.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
                         </TableCell>
-                        <TableCell>{sale.user.name}</TableCell>
-                        <TableCell className="text-right">{totalItems}</TableCell>
-                        <TableCell className="text-right font-medium text-green-600">
-                          ${Number(sale.total).toFixed(2)}
+                        <TableCell className="font-medium text-foreground">{sale.user.name}</TableCell>
+                        <TableCell className="text-right tabular-nums">{totalItems}</TableCell>
+                        <TableCell className="text-right font-semibold text-emerald-600 tabular-nums">
+                          ₱{Number(sale.total).toFixed(2)}
                         </TableCell>
                       </TableRow>
                     )
@@ -198,10 +230,9 @@ export default async function DashboardPage() {
                 )}
               </TableBody>
             </Table>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   )
 }
-

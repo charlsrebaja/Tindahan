@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Plus, Pencil, Trash2 } from "lucide-react"
+import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -45,7 +46,7 @@ export function CategoryActionDialog({ mode, category, trigger }: CategoryAction
       <DialogTrigger asChild>
         {trigger || defaultTrigger}
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="w-[95vw] sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>
             {mode === "create" ? "Create Category" : "Edit Category"}
@@ -67,8 +68,13 @@ export function DeleteCategoryDialog({ category }: { category: any }) {
 
   const handleDelete = () => {
     startTransition(async () => {
-      await deleteCategory(category.id)
-      setOpen(false)
+      const result = await deleteCategory(category.id)
+      if (result?.error) {
+        toast.error("Error", { description: result.error })
+      } else {
+        toast.success("Success", { description: "Category deleted successfully!" })
+        setOpen(false)
+      }
     })
   }
 
@@ -77,7 +83,7 @@ export function DeleteCategoryDialog({ category }: { category: any }) {
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon"><Trash2 className="h-4 w-4 text-red-500" /></Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="w-[95vw] sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Delete Category</DialogTitle>
         </DialogHeader>

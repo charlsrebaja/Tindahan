@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Plus, Pencil, Trash2 } from "lucide-react"
+import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -45,7 +46,7 @@ export function SupplierActionDialog({ mode, supplier, trigger }: SupplierAction
       <DialogTrigger asChild>
         {trigger || defaultTrigger}
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="w-[95vw] sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>
             {mode === "create" ? "Create Supplier" : "Edit Supplier"}
@@ -67,8 +68,13 @@ export function DeleteSupplierDialog({ supplier }: { supplier: any }) {
 
   const handleDelete = () => {
     startTransition(async () => {
-      await deleteSupplier(supplier.id)
-      setOpen(false)
+      const result = await deleteSupplier(supplier.id)
+      if (result?.error) {
+        toast.error("Error", { description: result.error })
+      } else {
+        toast.success("Success", { description: "Supplier deleted successfully!" })
+        setOpen(false)
+      }
     })
   }
 
@@ -77,7 +83,7 @@ export function DeleteSupplierDialog({ supplier }: { supplier: any }) {
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon"><Trash2 className="h-4 w-4 text-red-500" /></Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="w-[95vw] sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Delete Supplier</DialogTitle>
         </DialogHeader>

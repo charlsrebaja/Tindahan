@@ -4,10 +4,18 @@ import * as React from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2 } from "lucide-react"
+import { toast } from "sonner"
 import { supplierSchema, type SupplierFormValues } from "@/lib/validations/supplier"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form"
 
 interface SupplierFormProps {
   initialData?: any;
@@ -19,7 +27,7 @@ export function SupplierForm({ initialData, onSubmit, onSuccess }: SupplierFormP
   const [isPending, startTransition] = React.useTransition()
   const [error, setError] = React.useState<string | null>(null)
 
-  const { register, handleSubmit, formState: { errors } } = useForm<SupplierFormValues>({
+  const form = useForm<SupplierFormValues>({
     resolver: zodResolver(supplierSchema),
     defaultValues: {
       name: initialData?.name || "",
@@ -30,89 +38,109 @@ export function SupplierForm({ initialData, onSubmit, onSuccess }: SupplierFormP
     },
   })
 
-  const processForm = handleSubmit((data) => {
+  const processForm = form.handleSubmit((data) => {
     setError(null)
     startTransition(async () => {
       const result = await onSubmit(data)
       if (result.success) {
+        toast.success("Success", { description: initialData ? "Supplier updated successfully!" : "Supplier created successfully!" })
         onSuccess()
       } else {
-        setError(result.error || "Something went wrong.")
+        const errorMsg = result.error || "Something went wrong."
+        setError(errorMsg)
+        toast.error("Error", { description: errorMsg })
       }
     })
   })
 
   return (
-    <form onSubmit={processForm} className="space-y-4">
-      {error && (
-        <div className="p-3 text-sm bg-red-100 text-red-900 border border-red-200 rounded-md">
-          {error}
-        </div>
-      )}
-      
-      <div className="space-y-2">
-        <Label htmlFor="name">Company Name *</Label>
-        <Input 
-          id="name" 
-          placeholder="e.g. Acme Corp" 
-          {...register("name")} 
-          disabled={isPending}
+    <Form {...form}>
+      <form onSubmit={processForm} className="space-y-4">
+        {error && (
+          <div className="p-3 text-sm bg-destructive/15 text-destructive border border-destructive/20 rounded-md">
+            {error}
+          </div>
+        )}
+        
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Company Name *</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g. Acme Corp" disabled={isPending} {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
         />
-        {errors.name && <p className="text-sm text-red-500">{errors.name.message}</p>}
-      </div>
 
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="contactName">Contact Name</Label>
-          <Input 
-            id="contactName" 
-            placeholder="e.g. John Doe" 
-            {...register("contactName")} 
-            disabled={isPending}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <FormField
+            control={form.control}
+            name="contactName"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Contact Name</FormLabel>
+                <FormControl>
+                  <Input placeholder="e.g. John Doe" disabled={isPending} {...field} value={field.value || ""} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
           />
-          {errors.contactName && <p className="text-sm text-red-500">{errors.contactName.message}</p>}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="phone">Phone</Label>
-          <Input 
-            id="phone" 
-            placeholder="+1 234 567 890" 
-            {...register("phone")} 
-            disabled={isPending}
+
+          <FormField
+            control={form.control}
+            name="phone"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Phone</FormLabel>
+                <FormControl>
+                  <Input placeholder="+1 234 567 890" disabled={isPending} {...field} value={field.value || ""} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
           />
-          {errors.phone && <p className="text-sm text-red-500">{errors.phone.message}</p>}
         </div>
-      </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
-        <Input 
-          id="email" 
-          type="email"
-          placeholder="contact@acme.com" 
-          {...register("email")} 
-          disabled={isPending}
+        <FormField
+          control={form.control}
+          name="email"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Email</FormLabel>
+              <FormControl>
+                <Input type="email" placeholder="contact@acme.com" disabled={isPending} {...field} value={field.value || ""} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
         />
-        {errors.email && <p className="text-sm text-red-500">{errors.email.message}</p>}
-      </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="address">Address</Label>
-        <Input 
-          id="address" 
-          placeholder="123 Main St, City" 
-          {...register("address")} 
-          disabled={isPending}
+        <FormField
+          control={form.control}
+          name="address"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Address</FormLabel>
+              <FormControl>
+                <Input placeholder="123 Main St, City" disabled={isPending} {...field} value={field.value || ""} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
         />
-        {errors.address && <p className="text-sm text-red-500">{errors.address.message}</p>}
-      </div>
 
-      <div className="pt-4 flex justify-end">
-        <Button type="submit" disabled={isPending}>
-          {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {initialData ? "Save changes" : "Create supplier"}
-        </Button>
-      </div>
-    </form>
+        <div className="pt-4 flex justify-end">
+          <Button type="submit" disabled={isPending}>
+            {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {initialData ? "Save changes" : "Create supplier"}
+          </Button>
+        </div>
+      </form>
+    </Form>
   )
 }

@@ -10,6 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { Card, CardContent } from "@/components/ui/card"
 import { redirect } from "next/navigation"
 
 export const metadata: Metadata = {
@@ -28,44 +29,50 @@ export default async function CategoriesPage() {
   })
 
   return (
-    <div className="flex flex-col gap-6 p-8">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold tracking-tight">Categories</h1>
-        <CategoryActionDialog mode="create" />
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">Categories</h1>
+          <p className="text-muted-foreground mt-1">Manage product categories to keep your inventory organized.</p>
+        </div>
+        <div className="shrink-0">
+          <CategoryActionDialog mode="create" />
+        </div>
       </div>
 
-      <div className="rounded-md border bg-card">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead className="w-[100px] text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {categories.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={2} className="h-24 text-center text-muted-foreground">
-                  No categories found.
-                </TableCell>
+      <Card className="shadow-sm border-border/50">
+        <CardContent className="p-0 overflow-auto">
+          <Table>
+            <TableHeader className="bg-muted/30">
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="font-semibold whitespace-nowrap px-6">Name</TableHead>
+                <TableHead className="w-[120px] text-right font-semibold whitespace-nowrap px-6">Actions</TableHead>
               </TableRow>
-            ) : (
-              categories.map((category) => (
-                <TableRow key={category.id}>
-                  <TableCell className="font-medium">{category.name}</TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex justify-end gap-2">
-                      <CategoryActionDialog mode="edit" category={category} />
-                      <DeleteCategoryDialog category={category} />
-                    </div>
+            </TableHeader>
+            <TableBody>
+              {categories.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={2} className="h-32 text-center text-muted-foreground">
+                    No categories found. Add one to get started.
                   </TableCell>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+              ) : (
+                categories.map((category) => (
+                  <TableRow key={category.id} className="transition-colors hover:bg-muted/50 group">
+                    <TableCell className="font-medium text-foreground whitespace-nowrap px-6">{category.name}</TableCell>
+                    <TableCell className="text-right whitespace-nowrap px-6">
+                      <div className="flex justify-end gap-1">
+                        <CategoryActionDialog mode="edit" category={category} />
+                        <DeleteCategoryDialog category={category} />
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </div>
   )
 }
-

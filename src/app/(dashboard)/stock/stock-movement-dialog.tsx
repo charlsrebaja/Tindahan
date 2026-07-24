@@ -35,7 +35,7 @@ export function StockMovementDialog({ products, preselectedProductId, trigger }:
       <DialogTrigger asChild>
         {trigger || defaultTrigger}
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="w-[95vw] sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Record Stock Movement</DialogTitle>
         </DialogHeader>

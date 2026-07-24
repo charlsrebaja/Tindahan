@@ -4,6 +4,7 @@ import * as React from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2 } from "lucide-react"
+import { toast } from "sonner"
 import { stockMovementSchema, type StockMovementFormValues } from "@/lib/validations/stock"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -40,9 +41,12 @@ export function StockMovementForm({ products, preselectedProductId, onSubmit, on
     startTransition(async () => {
       const result = await onSubmit(data)
       if (result.success) {
+        toast.success("Success", { description: "Stock movement recorded successfully!" })
         onSuccess()
       } else {
-        setError(result.error || "Something went wrong.")
+        const errorMsg = result.error || "Something went wrong."
+        setError(errorMsg)
+        toast.error("Error", { description: errorMsg })
       }
     })
   })

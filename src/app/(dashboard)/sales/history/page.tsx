@@ -10,6 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { Card, CardContent } from "@/components/ui/card"
 import { SaleDetailsDialog } from "./sale-details-dialog"
 
 export const metadata: Metadata = {
@@ -38,54 +39,60 @@ export default async function SalesHistoryPage() {
   })
 
   return (
-    <div className="flex flex-col gap-6 p-8">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Sales History</h1>
-        <p className="text-muted-foreground mt-1">Review past transactions and receipts.</p>
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">Sales History</h1>
+          <p className="text-muted-foreground mt-1">Review past transactions and receipts.</p>
+        </div>
       </div>
 
-      <div className="rounded-md border bg-card">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Date & Time</TableHead>
-              <TableHead>Cashier</TableHead>
-              <TableHead className="text-center">Items</TableHead>
-              <TableHead className="text-right">Total</TableHead>
-              <TableHead className="w-[100px] text-right">Details</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {sales.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
-                  No sales recorded yet.
-                </TableCell>
+      <Card className="shadow-sm border-border/50">
+        <CardContent className="p-0 overflow-auto">
+          <Table>
+            <TableHeader className="bg-muted/30">
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="font-semibold whitespace-nowrap px-6">Date & Time</TableHead>
+                <TableHead className="font-semibold whitespace-nowrap px-6">Cashier</TableHead>
+                <TableHead className="text-center font-semibold whitespace-nowrap px-6">Items</TableHead>
+                <TableHead className="text-right font-semibold whitespace-nowrap px-6">Total</TableHead>
+                <TableHead className="w-[120px] text-right font-semibold whitespace-nowrap px-6">Details</TableHead>
               </TableRow>
-            ) : (
-              sales.map((sale) => {
-                const totalItems = sale.items.reduce((sum, item) => sum + item.quantity, 0)
-                return (
-                  <TableRow key={sale.id}>
-                    <TableCell className="whitespace-nowrap">
-                      {new Date(sale.createdAt).toLocaleString()}
-                    </TableCell>
-                    <TableCell>{sale.user.name}</TableCell>
-                    <TableCell className="text-center font-medium">{totalItems}</TableCell>
-                    <TableCell className="text-right font-bold text-green-600">
-                      ${Number(sale.total).toFixed(2)}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <SaleDetailsDialog sale={sale} />
-                    </TableCell>
-                  </TableRow>
-                )
-              })
-            )}
-          </TableBody>
-        </Table>
-      </div>
+            </TableHeader>
+            <TableBody>
+              {sales.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="h-32 text-center text-muted-foreground">
+                    No sales recorded yet.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                sales.map((sale) => {
+                  const totalItems = sale.items.reduce((sum, item) => sum + item.quantity, 0)
+                  return (
+                    <TableRow key={sale.id} className="transition-colors hover:bg-muted/50 group">
+                      <TableCell className="whitespace-nowrap text-muted-foreground px-6">
+                        {new Date(sale.createdAt).toLocaleString(undefined, {
+                          dateStyle: 'medium',
+                          timeStyle: 'short'
+                        })}
+                      </TableCell>
+                      <TableCell className="font-medium text-foreground whitespace-nowrap px-6">{sale.user.name}</TableCell>
+                      <TableCell className="text-center font-medium tabular-nums whitespace-nowrap px-6 text-muted-foreground">{totalItems}</TableCell>
+                      <TableCell className="text-right font-bold text-emerald-600 tabular-nums whitespace-nowrap px-6">
+                        ₱{Number(sale.total).toFixed(2)}
+                      </TableCell>
+                      <TableCell className="text-right whitespace-nowrap px-6">
+                        <SaleDetailsDialog sale={sale} />
+                      </TableCell>
+                    </TableRow>
+                  )
+                })
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </div>
   )
 }
-
