@@ -20,6 +20,7 @@ export async function fetchProductBySkuOrBarcode(query: string) {
         name: true,
         sellingPrice: true,
         quantity: true,
+        image: true,
       }
     })
     
@@ -51,9 +52,16 @@ export async function processCheckout(items: CartItem[]) {
     const total = items.reduce((sum, item) => sum + (item.sellingPrice * item.quantity), 0)
 
     await prisma.$transaction(async (tx) => {
-      // 1. Verify all stock before processing
+      // 1. Verify all stock in a single batch query
+      const productIds = items.map(item => item.id)
+      const products = await tx.product.findMany({
+        where: { id: { in: productIds } }
+      })
+
+      const productMap = new Map(products.map(p => [p.id, p]))
+
       for (const item of items) {
-        const product = await tx.product.findUnique({ where: { id: item.id } })
+        const product = productMap.get(item.id)
         if (!product) {
           throw new Error(`Product ${item.name} no longer exists.`)
         }
@@ -77,9 +85,9 @@ export async function processCheckout(items: CartItem[]) {
         }
       })
 
-      // 3. Update Inventory & Log Movements
-      for (const item of items) {
-        await tx.product.update({
+      // 3. Update Inventory & Log Movements concurrently
+      const updatePromises = items.map(item =>
+        tx.product.update({
           where: { id: item.id },
           data: {
             quantity: {
@@ -87,8 +95,10 @@ export async function processCheckout(items: CartItem[]) {
             }
           }
         })
+      )
 
-        await tx.stockMovement.create({
+      const movementPromises = items.map(item =>
+        tx.stockMovement.create({
           data: {
             productId: item.id,
             type: "OUT",
@@ -97,8 +107,11 @@ export async function processCheckout(items: CartItem[]) {
             userId: session.user.id
           }
         })
-      }
+      )
+
+      await Promise.all([...updatePromises, ...movementPromises])
     })
+
 
     revalidatePath("/products")
     revalidatePath("/stock")
@@ -109,4 +122,48 @@ export async function processCheckout(items: CartItem[]) {
     return { success: false, error: error.message || "Checkout failed" }
   }
 }
+
+export async function fetchPOSData() {
+  try {
+    const [products, categories] = await Promise.all([
+      prisma.product.findMany({
+        select: {
+          id: true,
+          sku: true,
+          name: true,
+          sellingPrice: true,
+          quantity: true,
+          image: true,
+          categoryId: true,
+          category: {
+            select: {
+              id: true,
+              name: true,
+            }
+          }
+        },
+        orderBy: { name: 'asc' }
+      }),
+      prisma.category.findMany({
+        select: {
+          id: true,
+          name: true,
+        },
+        orderBy: { name: 'asc' }
+      })
+    ])
+
+    return {
+      success: true,
+      products: products.map(p => ({
+        ...p,
+        sellingPrice: Number(p.sellingPrice)
+      })),
+      categories
+    }
+  } catch (error) {
+    return { success: false, error: "Failed to load product catalog", products: [], categories: [] }
+  }
+}
+
 

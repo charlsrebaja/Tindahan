@@ -9,6 +9,7 @@ export const productSchema = z.object({
   costPrice: z.coerce.number().min(0, "Cost price must be positive."),
   sellingPrice: z.coerce.number().min(0, "Selling price must be positive."),
   reorderLevel: z.coerce.number().int().min(0),
+  image: z.string().optional().nullable(),
 });
 
 export type ProductFormValues = z.infer<typeof productSchema>;

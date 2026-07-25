@@ -1,13 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import Image from "next/image";
 import { loginAction } from "./actions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { AlertCircle, Loader2, Package, TrendingUp, ShieldCheck, BarChart3 } from "lucide-react";
-
-const BARCODE = [3, 1, 4, 2, 3, 1, 2, 4, 1, 3, 2, 1, 4, 3, 2, 1, 3, 4, 1, 2];
+import { AlertCircle, Loader2, Package, TrendingUp, ShieldCheck, BarChart3, Store } from "lucide-react";
 
 const FEATURES = [
   {
@@ -31,6 +30,54 @@ const FEATURES = [
     desc: "Generate detailed reports in one click",
   },
 ];
+
+interface LogoProps {
+  size?: "sm" | "md" | "lg";
+  variant?: "light" | "dark";
+  className?: string;
+}
+
+function TindahanLogo({ size = "md", variant = "light", className = "" }: LogoProps) {
+  const [imageError, setImageError] = useState(false);
+
+  // Size mapping (maintaining aspect ratio ~ 1.5:1 for 1440x960)
+  const dimensions = {
+    sm: { width: 120, height: 80, imgClass: "h-10 w-auto" },
+    md: { width: 160, height: 107, imgClass: "h-14 md:h-16 w-auto" },
+    lg: { width: 220, height: 147, imgClass: "h-20 md:h-24 w-auto" },
+  }[size];
+
+  const textColor = variant === "dark" ? "text-white" : "text-foreground";
+  const fallbackBg = variant === "dark" 
+    ? "bg-white/10 text-white border-white/20" 
+    : "bg-primary/10 text-primary border-primary/20";
+
+  if (imageError) {
+    return (
+      <div className={`flex items-center gap-3 font-bold font-signature ${className}`}>
+        <div className={`flex items-center justify-center rounded-xl p-2 border shadow-sm ${fallbackBg}`}>
+          <Store className="h-6 w-6 shrink-0" />
+        </div>
+        <span className={`text-2xl md:text-3xl tracking-tight ${textColor}`}>Tindahan</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`relative inline-flex items-center justify-center ${className}`}>
+      <Image
+        src="/logo-tindahan.png"
+        alt="Tindahan Logo"
+        width={dimensions.width}
+        height={dimensions.height}
+        priority
+        quality={95}
+        className={`${dimensions.imgClass} object-contain transition-transform duration-300 hover:scale-105 drop-shadow-sm`}
+        onError={() => setImageError(true)}
+      />
+    </div>
+  );
+}
 
 export default function LoginPage() {
   const [state, formAction, isPending] = useActionState(
@@ -56,18 +103,9 @@ export default function LoginPage() {
         <div className="pointer-events-none absolute -top-32 -left-32 h-80 w-80 rounded-full bg-blue-500/20 blur-[120px]" />
         <div className="pointer-events-none absolute bottom-0 right-0 h-96 w-96 rounded-full bg-indigo-600/20 blur-[140px]" />
 
-        {/* Logo */}
+        {/* Hero Top Logo Branding */}
         <div className="relative z-10 flex items-center gap-3">
-          <div className="flex items-stretch gap-[2px] h-7">
-            {BARCODE.map((w, i) => (
-              <span
-                key={i}
-                className={`block h-full rounded-[1px] ${i % 3 === 0 ? "bg-blue-400" : "bg-white/25"}`}
-                style={{ width: `${w}px` }}
-              />
-            ))}
-          </div>
-          <span className="text-xl font-bold text-white tracking-tight">Tindahan</span>
+          <TindahanLogo size="sm" variant="dark" />
         </div>
 
         {/* Hero copy */}
@@ -111,32 +149,25 @@ export default function LoginPage() {
             <p className="text-sm italic text-white/40">
               &quot;Tindahan has transformed how we manage our inventory — it&apos;s our single source of truth.&quot;
             </p>
-            <footer className="mt-1.5 text-xs text-white/30">— Store Manager, Cebu City</footer>
+            <footer className="mt-1.5 text-xs text-white/30">— Store Manager, Purok 3 Tubod Carmend DDN</footer>
           </blockquote>
         </div>
       </div>
 
-      {/* ── Right Panel ── */}
+      {/* ── Right Panel (Login Card Container) ── */}
       <div className="flex flex-1 flex-col items-center justify-center bg-background px-6 py-12">
         <div className="w-full max-w-[400px] space-y-8">
 
-          {/* Mobile logo */}
-          <div className="flex flex-col items-center gap-3 text-center lg:hidden">
-            <div className="flex justify-center gap-[2px] h-7">
-              {BARCODE.map((w, i) => (
-                <span
-                  key={i}
-                  className={`block h-full rounded-[1px] ${i % 3 === 0 ? "bg-primary" : "bg-foreground/20"}`}
-                  style={{ width: `${w}px` }}
-                />
-              ))}
-            </div>
-            <h1 className="text-2xl font-bold tracking-tight">Tindahan</h1>
-            <p className="text-sm text-muted-foreground">Store Inventory Management System</p>
+          {/* Prominent Logo Section */}
+          <div className="flex flex-col items-center text-center space-y-2">
+            <TindahanLogo size="lg" variant="light" />
+            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase pt-1">
+              Store Inventory Management System
+            </p>
           </div>
 
           {/* Form header */}
-          <div className="space-y-1">
+          <div className="space-y-1 text-center sm:text-left">
             <h2 className="text-2xl font-bold tracking-tight text-foreground">Welcome back</h2>
             <p className="text-sm text-muted-foreground">Sign in to your account to continue</p>
           </div>
@@ -185,7 +216,7 @@ export default function LoginPage() {
 
             <Button
               type="submit"
-              className="w-full h-11 text-sm font-semibold tracking-wide"
+              className="w-full h-11 text-sm font-semibold tracking-wide cursor-pointer"
               disabled={isPending}
             >
               {isPending ? (
@@ -216,7 +247,7 @@ export default function LoginPage() {
                 {" / "}
                 <span className="font-medium text-foreground">admin123</span>
               </p>
-              <p className="text-[11px] text-muted-foreground/60">For demo purposes only. Change after first login.</p>
+              <p className="text-[11px] text-muted-foreground/60">For demo purposes only. Build by: Charls Rebaja</p>
             </div>
           </div>
         </div>
@@ -224,3 +255,4 @@ export default function LoginPage() {
     </div>
   );
 }
+

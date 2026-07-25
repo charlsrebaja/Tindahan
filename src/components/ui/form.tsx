@@ -11,6 +11,7 @@ import {
   FormProvider,
   useFormContext,
 } from "react-hook-form"
+import { TriangleAlertIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Label } from "@/components/ui/label"
@@ -157,9 +158,12 @@ const FormMessage = React.forwardRef<
     <p
       ref={ref}
       id={formMessageId}
-      className={cn("text-sm font-medium text-destructive", className)}
+      className={cn("flex items-center gap-2 rounded-md bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 px-3 py-2 text-sm font-medium text-red-600 dark:text-red-400 mt-2", className)}
       {...props}
-    />
+    >
+      {error && <TriangleAlertIcon className="size-4 shrink-0" />}
+      {body}
+    </p>
   )
 })
 FormMessage.displayName = "FormMessage"

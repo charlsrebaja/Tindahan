@@ -1,52 +1,20 @@
-import { prisma } from "@/lib/prisma";
-import bcrypt from "bcryptjs";
-import Credentials from "next-auth/providers/credentials";
 import type { NextAuthConfig } from "next-auth";
 
 export const authConfig: NextAuthConfig = {
-  providers: [
-    Credentials({
-      name: "credentials",
-      credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" },
-      },
-      async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
-          return null;
-        }
-
-        const user = await prisma.user.findUnique({
-          where: { email: credentials.email as string },
-        });
-
-        if (!user) {
-          return null;
-        }
-
-        const isPasswordValid = await bcrypt.compare(
-          credentials.password as string,
-          user.passwordHash
-        );
-
-        if (!isPasswordValid) {
-          return null;
-        }
-
-        return {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          role: user.role,
-        };
-      },
-    }),
-  ],
+  providers: [],
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
       if (user) {
         token.role = user.role;
         token.id = user.id as string;
+        token.image = user.image;
+      }
+      if (trigger === "update" && session) {
+        const sessionUser = (session as { user?: Record<string, any> })?.user || session;
+        if (sessionUser.name) token.name = sessionUser.name;
+        if (sessionUser.email) token.email = sessionUser.email;
+        if (sessionUser.image !== undefined) token.image = sessionUser.image;
+        if (sessionUser.role) token.role = sessionUser.role;
       }
       return token;
     },
@@ -54,6 +22,9 @@ export const authConfig: NextAuthConfig = {
       if (session.user) {
         session.user.role = token.role as string;
         session.user.id = token.id as string;
+        session.user.image = token.image as string | null;
+        if (token.name) session.user.name = token.name as string;
+        if (token.email) session.user.email = token.email as string;
       }
       return session;
     },

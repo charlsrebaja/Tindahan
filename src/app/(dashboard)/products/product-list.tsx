@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Search } from "lucide-react"
+import { Search, Package, ChevronLeft, ChevronRight } from "lucide-react"
 
 import { Input } from "@/components/ui/input"
 import {
@@ -36,6 +36,10 @@ export function ProductList({ initialProducts, categories, suppliers, isAdmin }:
   const [categoryFilter, setCategoryFilter] = React.useState("all")
   const [supplierFilter, setSupplierFilter] = React.useState("all")
 
+  // Pagination state
+  const [currentPage, setCurrentPage] = React.useState(1)
+  const [pageSize, setPageSize] = React.useState(10)
+
   const filteredProducts = React.useMemo(() => {
     return initialProducts.filter((product) => {
       const matchesSearch = 
@@ -48,6 +52,17 @@ export function ProductList({ initialProducts, categories, suppliers, isAdmin }:
       return matchesSearch && matchesCategory && matchesSupplier
     })
   }, [initialProducts, search, categoryFilter, supplierFilter])
+
+  // Reset to first page when filters change
+  React.useEffect(() => {
+    setCurrentPage(1)
+  }, [search, categoryFilter, supplierFilter, pageSize])
+
+  const totalPages = Math.ceil(filteredProducts.length / pageSize) || 1
+  const paginatedProducts = React.useMemo(() => {
+    const start = (currentPage - 1) * pageSize
+    return filteredProducts.slice(start, start + pageSize)
+  }, [filteredProducts, currentPage, pageSize])
 
   return (
     <div className="flex flex-col gap-4">
@@ -119,18 +134,30 @@ export function ProductList({ initialProducts, categories, suppliers, isAdmin }:
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredProducts.length === 0 ? (
+              {paginatedProducts.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={isAdmin ? 9 : 8} className="h-32 text-center text-muted-foreground">
                     {initialProducts.length === 0 ? "No products found. Add a product to get started." : "No products match your search criteria."}
                   </TableCell>
                 </TableRow>
               ) : (
-                filteredProducts.map((product) => (
+                paginatedProducts.map((product) => (
                   <TableRow key={product.id} className="transition-colors hover:bg-muted/50 group">
                     <TableCell className="font-mono text-xs text-muted-foreground whitespace-nowrap px-6">{product.sku}</TableCell>
                     <TableCell className="font-mono text-xs text-muted-foreground whitespace-nowrap px-6">{product.barcode || "—"}</TableCell>
-                    <TableCell className="font-medium text-foreground whitespace-nowrap px-6">{product.name}</TableCell>
+                    <TableCell className="font-medium text-foreground whitespace-nowrap px-6">
+                      <div className="flex items-center gap-3">
+                        <div className="h-9 w-9 rounded-lg border bg-muted/40 overflow-hidden flex items-center justify-center shrink-0">
+                          {product.image ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img src={product.image} alt={product.name} className="h-full w-full object-cover" />
+                          ) : (
+                            <Package className="h-4 w-4 text-muted-foreground/60" />
+                          )}
+                        </div>
+                        <span>{product.name}</span>
+                      </div>
+                    </TableCell>
                     <TableCell className="px-6 text-muted-foreground whitespace-nowrap">{product.category.name}</TableCell>
                     <TableCell className="px-6 text-muted-foreground whitespace-nowrap">{product.supplier?.name || "—"}</TableCell>
                     <TableCell className="text-right tabular-nums whitespace-nowrap px-6 text-muted-foreground">
@@ -164,7 +191,60 @@ export function ProductList({ initialProducts, categories, suppliers, isAdmin }:
             </TableBody>
           </Table>
         </div>
+
+        {/* Pagination Bar */}
+        {filteredProducts.length > 0 && (
+          <div className="flex flex-col sm:flex-row items-center justify-between border-t px-6 py-3 gap-4 bg-muted/20">
+            <div className="text-xs text-muted-foreground">
+              Showing <span className="font-medium text-foreground">{(currentPage - 1) * pageSize + 1}</span> to{" "}
+              <span className="font-medium text-foreground">{Math.min(currentPage * pageSize, filteredProducts.length)}</span> of{" "}
+              <span className="font-medium text-foreground">{filteredProducts.length}</span> products
+            </div>
+
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground">Rows per page:</span>
+                <Select value={String(pageSize)} onValueChange={(val) => setPageSize(Number(val))}>
+                  <SelectTrigger className="h-8 w-[70px] text-xs">
+                    {pageSize}
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="10">10</SelectItem>
+                    <SelectItem value="25">25</SelectItem>
+                    <SelectItem value="50">50</SelectItem>
+                    <SelectItem value="100">100</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="h-8 w-8"
+                  disabled={currentPage <= 1}
+                  onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <span className="text-xs px-2 font-medium">
+                  {currentPage} / {totalPages}
+                </span>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="h-8 w-8"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )
 }
+

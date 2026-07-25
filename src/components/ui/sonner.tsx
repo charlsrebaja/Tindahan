@@ -41,10 +41,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
           toast: "cn-toast",
           title: "text-[15px] font-semibold",
           description: "text-[14px] opacity-90",
-          success: "group-[.toaster]:bg-green-600 group-[.toaster]:text-white group-[.toaster]:border-green-700 [&_svg]:text-white",
-          error: "group-[.toaster]:bg-red-600 group-[.toaster]:text-white group-[.toaster]:border-red-700 [&_svg]:text-white",
-          warning: "group-[.toaster]:bg-yellow-500 group-[.toaster]:text-white group-[.toaster]:border-yellow-600 [&_svg]:text-white",
-          info: "group-[.toaster]:bg-blue-600 group-[.toaster]:text-white group-[.toaster]:border-blue-700 [&_svg]:text-white",
+          success: "group-[.toaster]:bg-green-50 group-[.toaster]:text-green-900 group-[.toaster]:border-green-200 dark:group-[.toaster]:bg-green-950/50 dark:group-[.toaster]:text-green-200 dark:group-[.toaster]:border-green-900 [&_svg]:text-green-600 dark:[&_svg]:text-green-400",
+          error: "group-[.toaster]:bg-red-50 group-[.toaster]:text-red-900 group-[.toaster]:border-red-200 dark:group-[.toaster]:bg-red-950/50 dark:group-[.toaster]:text-red-200 dark:group-[.toaster]:border-red-900 [&_svg]:text-red-600 dark:[&_svg]:text-red-400",
+          warning: "group-[.toaster]:bg-yellow-50 group-[.toaster]:text-yellow-900 group-[.toaster]:border-yellow-200 dark:group-[.toaster]:bg-yellow-950/50 dark:group-[.toaster]:text-yellow-200 dark:group-[.toaster]:border-yellow-900 [&_svg]:text-yellow-600 dark:[&_svg]:text-yellow-400",
+          info: "group-[.toaster]:bg-blue-50 group-[.toaster]:text-blue-900 group-[.toaster]:border-blue-200 dark:group-[.toaster]:bg-blue-950/50 dark:group-[.toaster]:text-blue-200 dark:group-[.toaster]:border-blue-900 [&_svg]:text-blue-600 dark:[&_svg]:text-blue-400",
         },
       }}
       {...props}

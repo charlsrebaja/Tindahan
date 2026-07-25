@@ -7,9 +7,10 @@ export const metadata: Metadata = {
 
 export default function SalesPage() {
   return (
-    <div className="p-8 h-[calc(100vh-4rem)] flex flex-col">
-      <h1 className="text-3xl font-bold tracking-tight mb-6">Point of Sale</h1>
+    <div className="p-6 md:p-8 flex flex-col space-y-6">
+      <h1 className="text-3xl font-bold tracking-tight">Point of Sale</h1>
       <POSScreen />
     </div>
   )
 }
+

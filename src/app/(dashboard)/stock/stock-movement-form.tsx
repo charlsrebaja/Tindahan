@@ -3,12 +3,13 @@
 import * as React from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Loader2 } from "lucide-react"
+import { Loader2, OctagonXIcon } from "lucide-react"
 import { toast } from "sonner"
 import { stockMovementSchema, type StockMovementFormValues } from "@/lib/validations/stock"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { StockMovementType } from "@prisma/client"
 
 interface StockMovementFormProps {
@@ -54,9 +55,10 @@ export function StockMovementForm({ products, preselectedProductId, onSubmit, on
   return (
     <form onSubmit={processForm} className="space-y-4">
       {error && (
-        <div className="p-3 text-sm bg-red-100 text-red-900 border border-red-200 rounded-md">
-          {error}
-        </div>
+        <Alert variant="destructive">
+          <OctagonXIcon className="h-4 w-4" />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       )}
       
       <div className="space-y-2">

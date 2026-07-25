@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Great+Vibes&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Satisfy&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -101,6 +101,10 @@
 }
 
 /* Base styles / Utils */
+.font-signature {
+  font-family: var(--font-signature), 'Dancing Script', 'Satisfy', 'Great Vibes', cursive !important;
+}
+
 .font-mono-data {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;

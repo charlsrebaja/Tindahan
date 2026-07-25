@@ -31,6 +31,7 @@ export async function getSalesReports(startDateStr: string, endDateStr: string) 
                 id: true,
                 name: true,
                 sku: true,
+                image: true,
                 costPrice: true,
               }
             }
@@ -44,7 +45,7 @@ export async function getSalesReports(startDateStr: string, endDateStr: string) 
     const salesByDayMap = new Map<string, { revenue: number, profit: number }>()
     
     // 2. Aggregation by Product
-    const salesByProductMap = new Map<string, { name: string, sku: string, unitsSold: number, revenue: number, profit: number }>()
+    const salesByProductMap = new Map<string, { name: string, sku: string, image: string | null, unitsSold: number, revenue: number, profit: number }>()
 
     for (const sale of sales) {
       const dateKey = sale.createdAt.toISOString().split('T')[0] // YYYY-MM-DD
@@ -63,6 +64,7 @@ export async function getSalesReports(startDateStr: string, endDateStr: string) 
         let prodData = salesByProductMap.get(item.product.id) || { 
           name: item.product.name, 
           sku: item.product.sku, 
+          image: item.product.image || null,
           unitsSold: 0, 
           revenue: 0, 
           profit: 0 
@@ -88,6 +90,7 @@ export async function getSalesReports(startDateStr: string, endDateStr: string) 
     const salesByProduct = Array.from(salesByProductMap.values()).map(data => ({
       name: data.name,
       sku: data.sku,
+      image: data.image,
       unitsSold: data.unitsSold,
       revenue: data.revenue,
       // Strip profit for STAFF

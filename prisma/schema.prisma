@@ -23,6 +23,7 @@ model User {
   name           String
   email          String          @unique
   passwordHash   String
+  image          String?
   role           Role            @default(STAFF)
   createdAt      DateTime        @default(now())
   stockMovements StockMovement[]
@@ -58,10 +59,16 @@ model Product {
   sellingPrice   Decimal
   quantity       Int             @default(0)
   reorderLevel   Int             @default(5)
+  image          String?
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
   stockMovements StockMovement[]
   saleItems      SaleItem[]
+
+  @@index([categoryId])
+  @@index([supplierId])
+  @@index([name])
+  @@index([quantity])
 }
 
 model StockMovement {
@@ -74,6 +81,10 @@ model StockMovement {
   userId    String
   user      User              @relation(fields: [userId], references: [id])
   createdAt DateTime          @default(now())
+
+  @@index([productId])
+  @@index([userId])
+  @@index([createdAt])
 }
 
 model Sale {
@@ -83,6 +94,9 @@ model Sale {
   total     Decimal
   createdAt DateTime   @default(now())
   items     SaleItem[]
+
+  @@index([createdAt])
+  @@index([userId])
 }
 
 model SaleItem {
@@ -93,4 +107,32 @@ model SaleItem {
   product   Product @relation(fields: [productId], references: [id])
   quantity  Int
   unitPrice Decimal
+
+  @@index([saleId])
+  @@index([productId])
 }
+
+enum UtangStatus {
+  UNPAID
+  PARTIAL
+  PAID
+}
+
+model Utang {
+  id           String      @id @default(cuid())
+  customerName String
+  phone        String?
+  amount       Decimal
+  paidAmount   Decimal     @default(0)
+  status       UtangStatus @default(UNPAID)
+  notes        String?
+  dueDate      DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([status])
+  @@index([customerName])
+  @@index([createdAt])
+}
+
+

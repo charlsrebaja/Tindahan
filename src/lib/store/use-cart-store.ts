@@ -7,11 +7,12 @@ export interface CartItem {
   sellingPrice: number;
   quantity: number;
   maxStock: number;
+  image?: string | null;
 }
 
 interface CartState {
   items: CartItem[];
-  addItem: (product: { id: string; sku: string; name: string; sellingPrice: number; quantity: number }) => void;
+  addItem: (product: { id: string; sku: string; name: string; sellingPrice: number; quantity: number; image?: string | null }) => void;
   removeItem: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
@@ -48,6 +49,7 @@ export const useCartStore = create<CartState>((set, get) => ({
             sellingPrice: product.sellingPrice,
             quantity: 1,
             maxStock: product.quantity,
+            image: product.image,
           }],
         };
       }

@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/table"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { formatDate } from "@/lib/date-utils"
 
 export const metadata: Metadata = {
   title: "Stock Movements",
@@ -78,11 +79,8 @@ export default async function StockPage() {
               ) : (
                 movements.map((movement) => (
                   <TableRow key={movement.id} className="transition-colors hover:bg-muted/50">
-                    <TableCell className="whitespace-nowrap text-muted-foreground px-6">
-                      {new Date(movement.createdAt).toLocaleString(undefined, {
-                        dateStyle: 'medium',
-                        timeStyle: 'short'
-                      })}
+                    <TableCell className="whitespace-nowrap text-muted-foreground px-6" suppressHydrationWarning>
+                      {formatDate(movement.createdAt, true)}
                     </TableCell>
                     <TableCell className="px-6 whitespace-nowrap">
                       <div className="font-medium text-foreground">{movement.product.name}</div>

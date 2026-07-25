@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/table"
 import { Card, CardContent } from "@/components/ui/card"
 import { SaleDetailsDialog } from "./sale-details-dialog"
+import { formatDate } from "@/lib/date-utils"
 
 export const metadata: Metadata = {
   title: "Sales History",
@@ -38,6 +39,15 @@ export default async function SalesHistoryPage() {
     take: 100 // Limit to recent 100
   })
 
+  const serializedSales = sales.map((sale) => ({
+    ...sale,
+    total: Number(sale.total),
+    items: sale.items.map((item) => ({
+      ...item,
+      unitPrice: Number(item.unitPrice),
+    })),
+  }))
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -60,22 +70,19 @@ export default async function SalesHistoryPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {sales.length === 0 ? (
+              {serializedSales.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={5} className="h-32 text-center text-muted-foreground">
                     No sales recorded yet.
                   </TableCell>
                 </TableRow>
               ) : (
-                sales.map((sale) => {
+                serializedSales.map((sale) => {
                   const totalItems = sale.items.reduce((sum, item) => sum + item.quantity, 0)
                   return (
                     <TableRow key={sale.id} className="transition-colors hover:bg-muted/50 group">
-                      <TableCell className="whitespace-nowrap text-muted-foreground px-6">
-                        {new Date(sale.createdAt).toLocaleString(undefined, {
-                          dateStyle: 'medium',
-                          timeStyle: 'short'
-                        })}
+                      <TableCell className="whitespace-nowrap text-muted-foreground px-6" suppressHydrationWarning>
+                        {formatDate(sale.createdAt, true)}
                       </TableCell>
                       <TableCell className="font-medium text-foreground whitespace-nowrap px-6">{sale.user.name}</TableCell>
                       <TableCell className="text-center font-medium tabular-nums whitespace-nowrap px-6 text-muted-foreground">{totalItems}</TableCell>

@@ -11,6 +11,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Card, CardContent } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
 import { redirect } from "next/navigation"
 
 export const metadata: Metadata = {
@@ -19,13 +20,18 @@ export const metadata: Metadata = {
 
 export default async function CategoriesPage() {
   const session = await auth()
-  
+
   if (!session || session.user.role !== "ADMIN") {
     redirect("/")
   }
 
   const categories = await prisma.category.findMany({
     orderBy: { name: "asc" },
+    include: {
+      _count: {
+        select: { products: true },
+      },
+    },
   })
 
   return (
@@ -45,14 +51,15 @@ export default async function CategoriesPage() {
           <Table>
             <TableHeader className="bg-muted/30">
               <TableRow className="hover:bg-transparent">
-                <TableHead className="font-semibold whitespace-nowrap px-6">Name</TableHead>
+                <TableHead className="font-semibold whitespace-nowrap px-6">Category Name</TableHead>
+                <TableHead className="font-semibold whitespace-nowrap px-6">Products</TableHead>
                 <TableHead className="w-[120px] text-right font-semibold whitespace-nowrap px-6">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {categories.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={2} className="h-32 text-center text-muted-foreground">
+                  <TableCell colSpan={3} className="h-32 text-center text-muted-foreground">
                     No categories found. Add one to get started.
                   </TableCell>
                 </TableRow>
@@ -60,6 +67,11 @@ export default async function CategoriesPage() {
                 categories.map((category) => (
                   <TableRow key={category.id} className="transition-colors hover:bg-muted/50 group">
                     <TableCell className="font-medium text-foreground whitespace-nowrap px-6">{category.name}</TableCell>
+                    <TableCell className="whitespace-nowrap px-6">
+                      <Badge variant="secondary" className="font-medium">
+                        {category._count.products} {category._count.products === 1 ? "product" : "products"}
+                      </Badge>
+                    </TableCell>
                     <TableCell className="text-right whitespace-nowrap px-6">
                       <div className="flex justify-end gap-1">
                         <CategoryActionDialog mode="edit" category={category} />
